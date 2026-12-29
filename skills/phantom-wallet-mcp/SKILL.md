@@ -167,7 +167,7 @@ Swap quote via Phantom routing for Solana, EVM, and cross-chain swaps. Pass `exe
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `amount` | string | Yes | Sell amount (e.g. `"0.5"`) |
+| `amount` | string | Yes | Sell amount by default, or buy amount with `exactOut: true`. Use whole atomic units unless `amountUnit` is `"ui"`. |
 | `sellChainId` | string | No | CAIP-2 sell chain (default: `solana:mainnet`) |
 | `buyChainId` | string | No | CAIP-2 buy chain. Set to a different chain for cross-chain swaps. |
 | `buyTokenMint` | string | No | Token to buy — Solana mint or EVM `0x` address (omit for native) |
@@ -175,8 +175,8 @@ Swap quote via Phantom routing for Solana, EVM, and cross-chain swaps. Pass `exe
 | `sellTokenMint` | string | No | Token to sell — Solana mint or EVM `0x` address (omit for native) |
 | `sellTokenIsNative` | boolean | No | `true` to sell the native token (default when `sellTokenMint` omitted) |
 | `amountUnit` | string | No | `ui` for token units, `base` for atomic units (default: `base`) |
-| `sellTokenDecimals` | number | No | Decimals for sell token. Required for EVM when `amountUnit` is `ui`. |
-| `buyTokenDecimals` | number | No | Decimals for buy token. Required for EVM when `amountUnit` is `ui` and `exactOut` is `true`. |
+| `sellTokenDecimals` | number | No | Required for an ERC-20 sell token when `amountUnit` is `"ui"` and `exactOut` is false or omitted. |
+| `buyTokenDecimals` | number | No | Required for an ERC-20 buy token when `amountUnit` is `"ui"` and `exactOut` is true. |
 | `slippageTolerance` | number | No | Slippage in percent (0–100) |
 | `autoSlippage` | boolean | No | Enable automatic slippage |
 | `exactOut` | boolean | No | Treat `amount` as the buy amount |
@@ -184,6 +184,20 @@ Swap quote via Phantom routing for Solana, EVM, and cross-chain swaps. Pass `exe
 | `taker` | string | No | Override taker address |
 | `derivationIndex` | number | No | Derivation index (default: `0`) |
 | `rpcUrl` | string | No | Solana RPC override for token decimal lookup |
+
+Example: quote a swap of 0.5 SOL for USDC on Solana without executing it.
+
+```json
+{
+  "sellTokenIsNative": true,
+  "buyTokenMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "amount": "0.5",
+  "amountUnit": "ui",
+  "execute": false
+}
+```
+
+The same amount in the default `"base"` unit is `"500000000"` lamports. With `exactOut: true`, use the buy token's units instead.
 
 Cross-chain swaps work in both directions (Solana ↔ EVM). Cross-chain can also target Hypercore/Hyperliquid.
 
